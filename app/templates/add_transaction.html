@@ -1,0 +1,389 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Add Transaction | FinTrack</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', sans-serif;
+        }
+
+        body {
+            background: #f4f7f6;
+            color: #172b2a;
+        }
+
+        .layout {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        .sidebar {
+            width: 245px;
+            background: #142d2a;
+            color: white;
+            padding: 30px 20px;
+            flex-shrink: 0;
+        }
+
+        .logo {
+            font-size: 26px;
+            font-weight: 800;
+            margin-bottom: 50px;
+        }
+
+        .logo span {
+            color: #48d6a0;
+        }
+
+        .nav-label {
+            color: #78938a;
+            font-size: 11px;
+            letter-spacing: 1.5px;
+            margin: 0 12px 15px;
+        }
+
+        .nav a {
+            display: block;
+            text-decoration: none;
+            color: #bdcfca;
+            padding: 14px;
+            border-radius: 9px;
+            margin-bottom: 8px;
+            font-size: 14px;
+        }
+
+        .nav a:hover,
+        .nav a.active {
+            background: #244740;
+            color: white;
+        }
+
+        .main {
+            flex: 1;
+            padding: 40px;
+            min-width: 0;
+        }
+
+        .topbar {
+            margin-bottom: 30px;
+        }
+
+        .topbar h1 {
+            font-size: 29px;
+        }
+
+        .subtitle {
+            color: #82918e;
+            font-size: 14px;
+            margin-top: 7px;
+        }
+
+        .form-card {
+            max-width: 760px;
+            background: white;
+            padding: 35px;
+            border-radius: 16px;
+            box-shadow: 0 4px 18px #172b2a08;
+            border: 1px solid #edf1ef;
+        }
+
+        .form-card h2 {
+            font-size: 19px;
+            margin-bottom: 7px;
+        }
+
+        .form-description {
+            color: #82918e;
+            font-size: 13px;
+            margin-bottom: 28px;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .field.full {
+            grid-column: 1 / -1;
+        }
+
+        label {
+            display: block;
+            font-size: 13px;
+            font-weight: 600;
+            color: #52635e;
+            margin-bottom: 9px;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 13px 14px;
+            border: 1px solid #dce5e1;
+            border-radius: 9px;
+            outline: none;
+            font-size: 14px;
+            color: #172b2a;
+            background: white;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            border-color: #20b981;
+            box-shadow: 0 0 0 3px #20b98118;
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        .type-options {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        .type-option input {
+            display: none;
+        }
+
+        .type-option span {
+            display: block;
+            padding: 13px;
+            text-align: center;
+            border: 1px solid #dce5e1;
+            border-radius: 9px;
+            cursor: pointer;
+            color: #52635e;
+            font-size: 14px;
+            transition: 0.2s;
+        }
+
+        .type-option input:checked + span {
+            background: #e4f7ee;
+            border-color: #168d68;
+            color: #168d68;
+            font-weight: 700;
+        }
+
+        .actions {
+            display: flex;
+            gap: 12px;
+            margin-top: 28px;
+        }
+
+        .submit-btn {
+            background: #168d68;
+            color: white;
+            border: none;
+            padding: 13px 25px;
+            border-radius: 9px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .submit-btn:hover {
+            background: #107653;
+        }
+
+        .cancel-btn {
+            background: #edf1ef;
+            color: #52635e;
+            text-decoration: none;
+            padding: 13px 22px;
+            border-radius: 9px;
+            font-size: 14px;
+        }
+
+        .flash {
+            padding: 13px 16px;
+            margin-bottom: 18px;
+            border-radius: 9px;
+            background: #fff0ee;
+            color: #d94e4e;
+            font-size: 14px;
+        }
+
+        @media (max-width: 700px) {
+            .layout {
+                display: block;
+            }
+
+            .sidebar {
+                width: 100%;
+                padding: 20px;
+            }
+
+            .logo {
+                margin-bottom: 20px;
+            }
+
+            .nav {
+                display: flex;
+                flex-wrap: wrap;
+                gap: 5px;
+            }
+
+            .nav-label {
+                display: none;
+            }
+
+            .nav a {
+                margin: 0;
+                padding: 10px;
+            }
+
+            .main {
+                padding: 24px 15px;
+            }
+
+            .form-card {
+                padding: 22px;
+            }
+
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .field.full {
+                grid-column: auto;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="layout">
+
+    <aside class="sidebar">
+        <div class="logo">Fin<span>Track.</span></div>
+
+        <p class="nav-label">MENU</p>
+
+        <nav class="nav">
+            <a href="{{ url_for('main.dashboard') }}">▦ &nbsp; Dashboard</a>
+            <a href="{{ url_for('main.add_transaction') }}" class="active">＋ &nbsp; Add Transaction</a>
+            <a href="{{ url_for('main.budgets') }}">◫ &nbsp; Budgets</a>
+        </nav>
+    </aside>
+
+    <main class="main">
+
+        <header class="topbar">
+            <h1>Add Transaction</h1>
+            <p class="subtitle">Record your income and expenses.</p>
+        </header>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% for category, message in messages %}
+                <div class="flash">{{ message }}</div>
+            {% endfor %}
+        {% endwith %}
+
+        <div class="form-card">
+
+            <h2>Transaction Details</h2>
+            <p class="form-description">
+                Enter the details below to record a transaction.
+            </p>
+
+            <form method="POST">
+
+                <input type="hidden" name="csrf_token"
+                       value="{{ csrf_token() }}">
+
+                <div class="form-grid">
+
+                    <div class="field full">
+                        <label>Transaction Title</label>
+                        <input type="text" name="title"
+                               placeholder="e.g. Monthly Salary, Grocery Shopping"
+                               maxlength="120" required>
+                    </div>
+
+                    <div class="field">
+                        <label>Amount (₹)</label>
+                        <input type="number" name="amount"
+                               placeholder="Enter amount"
+                               min="0.01" max="9999999999.99"
+                               step="0.01" required>
+                    </div>
+
+                    <div class="field">
+                        <label>Transaction Date</label>
+                        <input type="date" name="transaction_date"
+                               value="{{ today }}" required>
+                    </div>
+
+                    <div class="field full">
+                        <label>Transaction Type</label>
+
+                        <div class="type-options">
+                            <label class="type-option">
+                                <input type="radio"
+                                       name="transaction_type"
+                                       value="income" required>
+                                <span>↗ Income</span>
+                            </label>
+
+                            <label class="type-option">
+                                <input type="radio"
+                                       name="transaction_type"
+                                       value="expense" required>
+                                <span>↘ Expense</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="field full">
+                        <label>Category</label>
+
+                        <select name="category" required>
+                            <option value="">Select a category</option>
+                            <option value="Salary">Salary</option>
+                            <option value="Food">Food</option>
+                            <option value="Shopping">Shopping</option>
+                            <option value="Travel">Travel</option>
+                            <option value="Bills">Bills</option>
+                            <option value="Education">Education</option>
+                            <option value="Other">Other</option>
+                        </select>
+                    </div>
+
+                    <div class="field full">
+                        <label>Notes (Optional)</label>
+                        <textarea name="notes"
+                                  placeholder="Add some details about this transaction..."></textarea>
+                    </div>
+
+                </div>
+
+                <div class="actions">
+                    <button type="submit" class="submit-btn">
+                        Save Transaction
+                    </button>
+
+                    <a href="{{ url_for('main.dashboard') }}"
+                       class="cancel-btn">
+                        Cancel
+                    </a>
+                </div>
+
+            </form>
+
+        </div>
+
+    </main>
+</div>
+
+</body>
+</html>

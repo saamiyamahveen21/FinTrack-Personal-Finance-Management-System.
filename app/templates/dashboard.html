@@ -1,0 +1,824 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard | FinTrack</title>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', sans-serif;
+        }
+
+        body {
+            background: #f4f7f6;
+            color: #172b2a;
+        }
+
+        .layout {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* SIDEBAR */
+        .sidebar {
+            width: 245px;
+            background: #142d2a;
+            color: white;
+            padding: 30px 20px;
+            display: flex;
+            flex-direction: column;
+            flex-shrink: 0;
+        }
+
+        .logo {
+            font-size: 26px;
+            font-weight: 800;
+            margin-bottom: 50px;
+        }
+
+        .logo span {
+            color: #48d6a0;
+        }
+
+        .nav-label {
+            color: #78938a;
+            font-size: 11px;
+            letter-spacing: 1.5px;
+            margin: 0 12px 15px;
+        }
+
+        .nav a {
+            display: block;
+            text-decoration: none;
+            color: #bdcfca;
+            padding: 14px;
+            border-radius: 9px;
+            margin-bottom: 8px;
+            font-size: 14px;
+            transition: 0.2s;
+        }
+
+        .nav a:hover,
+        .nav a.active {
+            background: #244740;
+            color: white;
+        }
+
+        .sidebar-bottom {
+            margin-top: auto;
+            padding-top: 30px;
+        }
+
+        .user-info {
+            border-top: 1px solid #315149;
+            padding-top: 20px;
+            font-size: 13px;
+            color: #c5d5d0;
+            overflow-wrap: anywhere;
+        }
+
+        .logout-btn {
+            margin-top: 15px;
+            background: transparent;
+            border: 1px solid #49645c;
+            color: white;
+            padding: 11px;
+            border-radius: 8px;
+            width: 100%;
+            cursor: pointer;
+        }
+
+        .logout-btn:hover {
+            background: #315149;
+        }
+
+        /* MAIN CONTENT */
+        .main {
+            flex: 1;
+            min-width: 0;
+            padding: 38px;
+        }
+
+        .topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 35px;
+        }
+
+        .topbar h1 {
+            font-size: 29px;
+            font-weight: 700;
+        }
+
+        .subtitle {
+            color: #82918e;
+            font-size: 14px;
+            margin-top: 7px;
+        }
+
+        .date-label {
+            background: white;
+            padding: 12px 18px;
+            border-radius: 10px;
+            color: #52635e;
+            font-size: 13px;
+            box-shadow: 0 3px 15px #172b2a0d;
+        }
+
+        /* FLASH MESSAGES */
+        .flash {
+            padding: 13px 16px;
+            border-radius: 9px;
+            margin-bottom: 15px;
+            background: #e5f7ef;
+            color: #13764f;
+            font-size: 14px;
+        }
+
+        /* SUMMARY CARDS */
+        .summary {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 20px;
+            margin-bottom: 25px;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 4px 18px #172b2a08;
+            border: 1px solid #edf1ef;
+        }
+
+        .stat-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .stat-label {
+            color: #82918e;
+            font-size: 14px;
+        }
+
+        .stat-icon {
+            width: 42px;
+            height: 42px;
+            display: grid;
+            place-items: center;
+            border-radius: 12px;
+            font-size: 20px;
+        }
+
+        .icon-green {
+            background: #e4f7ee;
+        }
+
+        .icon-red {
+            background: #fff0ee;
+        }
+
+        .icon-blue {
+            background: #edf3ff;
+        }
+
+        .stat-card h2 {
+            font-size: 27px;
+            font-weight: 700;
+            overflow-wrap: anywhere;
+        }
+
+        .income {
+            color: #18a875;
+        }
+
+        .expense {
+            color: #e05b5b;
+        }
+
+        /* ACTION BUTTON */
+        .actions {
+            display: flex;
+            justify-content: flex-end;
+            margin-bottom: 25px;
+        }
+
+        .add-btn {
+            background: #168d68;
+            color: white;
+            text-decoration: none;
+            padding: 13px 20px;
+            border-radius: 9px;
+            font-size: 14px;
+            font-weight: 600;
+            transition: 0.2s;
+        }
+
+        .add-btn:hover {
+            background: #107653;
+        }
+
+        /* CHART AREA */
+        .analytics {
+            display: grid;
+            grid-template-columns: 1.5fr 1fr;
+            gap: 20px;
+            margin-bottom: 25px;
+        }
+
+        .panel {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 4px 18px #172b2a08;
+            border: 1px solid #edf1ef;
+            min-width: 0;
+        }
+
+        .panel h2 {
+            font-size: 18px;
+            margin-bottom: 8px;
+        }
+
+        .panel-subtitle {
+            color: #82918e;
+            font-size: 13px;
+            margin-bottom: 22px;
+        }
+
+        .chart-container {
+            position: relative;
+            height: 260px;
+            width: 100%;
+        }
+
+        .chart-empty {
+            height: 260px;
+            display: grid;
+            place-items: center;
+            color: #82918e;
+            font-size: 14px;
+        }
+
+        /* TRANSACTIONS */
+        .transactions-panel {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 4px 18px #172b2a08;
+            border: 1px solid #edf1ef;
+            overflow: hidden;
+        }
+
+        .transaction-heading {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 22px;
+        }
+
+        .transaction-heading h2 {
+            font-size: 19px;
+        }
+
+        .view-link {
+            color: #168d68;
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .table-wrapper {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 650px;
+        }
+
+        th {
+            text-align: left;
+            padding: 14px 12px;
+            color: #82918e;
+            font-size: 12px;
+            font-weight: 600;
+            border-bottom: 1px solid #edf1ef;
+        }
+
+        td {
+            padding: 17px 12px;
+            font-size: 13px;
+            border-bottom: 1px solid #f0f3f2;
+        }
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        .type {
+            padding: 6px 10px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 600;
+        }
+
+        .type-income {
+            color: #168d68;
+            background: #e4f7ee;
+        }
+
+        .type-expense {
+            color: #d94e4e;
+            background: #fff0ee;
+        }
+
+        .amount-income {
+            color: #168d68;
+            font-weight: 700;
+        }
+
+        .amount-expense {
+            color: #d94e4e;
+            font-weight: 700;
+        }
+
+        .edit-link {
+            color: #168d68;
+            text-decoration: none;
+            margin-right: 10px;
+        }
+
+        .delete-btn {
+            border: none;
+            background: transparent;
+            color: #dc5555;
+            cursor: pointer;
+            font-size: 13px;
+        }
+
+        .empty {
+            text-align: center;
+            padding: 40px 15px;
+            color: #82918e;
+        }
+
+        .empty strong {
+            display: block;
+            color: #52635e;
+            margin-bottom: 8px;
+        }
+
+        /* RESPONSIVE */
+        @media (max-width: 1050px) {
+            .analytics {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 800px) {
+            .sidebar {
+                width: 200px;
+            }
+
+            .main {
+                padding: 25px 18px;
+            }
+
+            .summary {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 600px) {
+            .layout {
+                display: block;
+            }
+
+            .sidebar {
+                width: 100%;
+                padding: 20px;
+            }
+
+            .logo {
+                margin-bottom: 20px;
+            }
+
+            .nav {
+                display: flex;
+                flex-wrap: wrap;
+                gap: 5px;
+            }
+
+            .nav-label {
+                display: none;
+            }
+
+            .nav a {
+                margin: 0;
+                padding: 10px;
+            }
+
+            .sidebar-bottom {
+                margin-top: 20px;
+                padding-top: 15px;
+            }
+
+            .main {
+                padding: 22px 14px;
+            }
+
+            .topbar {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+
+            .topbar h1 {
+                font-size: 24px;
+            }
+
+            .panel,
+            .transactions-panel,
+            .stat-card {
+                padding: 18px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="layout">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+
+        <div class="logo">Fin<span>Track.</span></div>
+
+        <p class="nav-label">MENU</p>
+
+        <nav class="nav">
+            <a href="{{ url_for('main.dashboard') }}" class="active">
+                ▦ &nbsp; Dashboard
+            </a>
+
+            <a href="{{ url_for('main.add_transaction') }}">
+                ＋ &nbsp; Add Transaction
+            </a>
+
+            <a href="{{ url_for('main.budgets') }}">
+                ◫ &nbsp; Budgets
+            </a>
+        </nav>
+
+        <div class="sidebar-bottom">
+            <div class="user-info">
+                Logged in as<br>
+                <strong>{{ current_user.username }}</strong>
+            </div>
+
+            <form method="POST" action="{{ url_for('main.logout') }}">
+                <input type="hidden" name="csrf_token"
+                       value="{{ csrf_token() }}">
+                <button type="submit" class="logout-btn">
+                    ↪ &nbsp; Logout
+                </button>
+            </form>
+        </div>
+
+    </aside>
+
+    <!-- MAIN -->
+    <main class="main">
+
+        <header class="topbar">
+            <div>
+                <h1>Dashboard</h1>
+                <p class="subtitle">
+                    Welcome back, {{ current_user.username }}. Here's your financial overview.
+                </p>
+            </div>
+
+            <div class="date-label" id="todayDate"></div>
+        </header>
+
+        <!-- FLASH MESSAGES -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% for category, message in messages %}
+                <div class="flash">{{ message }}</div>
+            {% endfor %}
+        {% endwith %}
+
+        <!-- FINANCIAL SUMMARY -->
+        <section class="summary">
+
+            <div class="stat-card">
+                <div class="stat-top">
+                    <p class="stat-label">Total Balance</p>
+                    <div class="stat-icon icon-blue">◈</div>
+                </div>
+                <h2>₹{{ "%.2f"|format(balance) }}</h2>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-top">
+                    <p class="stat-label">Total Income</p>
+                    <div class="stat-icon icon-green">↗</div>
+                </div>
+                <h2 class="income">
+                    ₹{{ "%.2f"|format(income) }}
+                </h2>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-top">
+                    <p class="stat-label">Total Expenses</p>
+                    <div class="stat-icon icon-red">↘</div>
+                </div>
+                <h2 class="expense">
+                    ₹{{ "%.2f"|format(expenses) }}
+                </h2>
+            </div>
+
+        </section>
+
+        <div class="actions">
+            <a href="{{ url_for('main.add_transaction') }}" class="add-btn">
+                + Add Transaction
+            </a>
+        </div>
+
+        <!-- ANALYTICS -->
+        <section class="analytics">
+
+            <div class="panel">
+                <h2>Expense Breakdown</h2>
+                <p class="panel-subtitle">
+                    How your expenses are distributed by category
+                </p>
+
+                <div class="chart-container" id="expenseChartContainer">
+                    <canvas id="expenseChart"></canvas>
+                </div>
+
+                <div class="chart-empty" id="expenseEmpty" style="display:none;">
+                    No expense data available yet.
+                </div>
+            </div>
+
+            <div class="panel">
+                <h2>Income vs Expenses</h2>
+                <p class="panel-subtitle">
+                    Your overall financial comparison
+                </p>
+
+                <div class="chart-container">
+                    <canvas id="comparisonChart"></canvas>
+                </div>
+            </div>
+
+        </section>
+
+        <!-- RECENT TRANSACTIONS -->
+        <section class="transactions-panel">
+
+            <div class="transaction-heading">
+                <h2>Recent Transactions</h2>
+
+                <a href="{{ url_for('main.add_transaction') }}"
+                   class="view-link">
+                    + Add New
+                </a>
+            </div>
+
+            {% if transactions %}
+
+                <div class="table-wrapper">
+                    <table id="transactionTable">
+
+                        <thead>
+                            <tr>
+                                <th>TRANSACTION</th>
+                                <th>CATEGORY</th>
+                                <th>DATE</th>
+                                <th>TYPE</th>
+                                <th>AMOUNT</th>
+                                <th>ACTIONS</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            {% for transaction in transactions %}
+                                <tr
+                                    data-category="{{ transaction.category }}"
+                                    data-type="{{ transaction.transaction_type }}"
+                                    data-amount="{{ transaction.amount }}"
+                                >
+                                    <td>
+                                        <strong>{{ transaction.title }}</strong>
+                                    </td>
+
+                                    <td>{{ transaction.category }}</td>
+
+                                    <td>
+                                        {{ transaction.transaction_date.strftime('%d %b %Y') }}
+                                    </td>
+
+                                    <td>
+                                        {% if transaction.transaction_type == 'income' %}
+                                            <span class="type type-income">Income</span>
+                                        {% else %}
+                                            <span class="type type-expense">Expense</span>
+                                        {% endif %}
+                                    </td>
+
+                                    <td>
+                                        {% if transaction.transaction_type == 'income' %}
+                                            <span class="amount-income">
+                                                +₹{{ "%.2f"|format(transaction.amount) }}
+                                            </span>
+                                        {% else %}
+                                            <span class="amount-expense">
+                                                -₹{{ "%.2f"|format(transaction.amount) }}
+                                            </span>
+                                        {% endif %}
+                                    </td>
+
+                                    <td>
+                                        <a class="edit-link"
+                                           href="{{ url_for('main.edit_transaction', transaction_id=transaction.id) }}">
+                                            Edit
+                                        </a>
+
+                                        <form method="POST"
+                                              action="{{ url_for('main.delete_transaction', transaction_id=transaction.id) }}"
+                                              style="display:inline;"
+                                              onsubmit="return confirm('Are you sure you want to delete this transaction?');">
+
+                                            <input type="hidden" name="csrf_token"
+                                                   value="{{ csrf_token() }}">
+
+                                            <button type="submit" class="delete-btn">
+                                                Delete
+                                            </button>
+                                        </form>
+                                    </td>
+
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+
+                    </table>
+                </div>
+
+            {% else %}
+
+                <div class="empty">
+                    <strong>No transactions yet</strong>
+                    Start tracking your money by adding your first transaction.
+                    <br><br>
+                    <a href="{{ url_for('main.add_transaction') }}"
+                       class="add-btn">
+                        Add Your First Transaction
+                    </a>
+                </div>
+
+            {% endif %}
+
+        </section>
+
+    </main>
+
+</div>
+
+<script>
+    // Current date
+    document.getElementById("todayDate").textContent =
+        new Date().toLocaleDateString("en-IN", {
+            day: "numeric",
+            month: "long",
+            year: "numeric"
+        });
+
+    // Read transaction information from the table
+    const rows = document.querySelectorAll(
+        "#transactionTable tbody tr"
+    );
+
+    const categoryTotals = {};
+    let hasExpenses = false;
+
+    rows.forEach(row => {
+        const type = row.dataset.type;
+        const category = row.dataset.category;
+        const amount = Number(row.dataset.amount);
+
+        if (type === "expense") {
+            hasExpenses = true;
+            categoryTotals[category] =
+                (categoryTotals[category] || 0) + amount;
+        }
+    });
+
+    // Expense doughnut chart
+    const expenseLabels = Object.keys(categoryTotals);
+    const expenseValues = Object.values(categoryTotals);
+
+    if (hasExpenses) {
+        new Chart(document.getElementById("expenseChart"), {
+            type: "doughnut",
+            data: {
+                labels: expenseLabels,
+                datasets: [{
+                    data: expenseValues,
+                    backgroundColor: [
+                        "#168d68",
+                        "#55b99a",
+                        "#e9a23b",
+                        "#5986d9",
+                        "#e47777",
+                        "#9474ce",
+                        "#80b5b0"
+                    ],
+                    borderWidth: 2,
+                    borderColor: "#ffffff"
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: "bottom",
+                        labels: {
+                            usePointStyle: true,
+                            padding: 18
+                        }
+                    }
+                }
+            }
+        });
+    } else {
+        document.getElementById("expenseChartContainer").style.display = "none";
+        document.getElementById("expenseEmpty").style.display = "grid";
+    }
+
+    // Income vs expense chart
+    new Chart(document.getElementById("comparisonChart"), {
+        type: "bar",
+        data: {
+            labels: ["Income", "Expenses"],
+            datasets: [{
+                label: "Amount (₹)",
+                data: [
+                    Number("{{ income }}"),
+                    Number("{{ expenses }}")
+                ],
+                backgroundColor: ["#168d68", "#e47777"],
+                borderRadius: 8,
+                barThickness: 45
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    display: false
+                }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    ticks: {
+                        callback: value => "₹" + value.toLocaleString("en-IN")
+                    },
+                    grid: {
+                        color: "#edf1ef"
+                    }
+                },
+                x: {
+                    grid: {
+                        display: false
+                    }
+                }
+            }
+        }
+    });
+</script>
+
+</body>
+</html>
